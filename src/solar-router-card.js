@@ -343,7 +343,7 @@ class SolarRouterCard extends RcCard {
     .bv { font-size: 20px; font-weight: 700; line-height: 1.2; color: color-mix(in srgb, var(--g) 45%, var(--primary-text-color, #212121)); white-space: nowrap; }
     .bi.r .bv { font-size: 18px; font-weight: 500; }
     .dvs { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
-    .dv { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 12px;
+    .dv { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 10px;
           background: var(--secondary-background-color, rgba(127,127,127,.08)); }
     .dv.on { box-shadow: inset 0 0 0 2px var(--k); }
     .dv.grid { box-shadow: inset 0 0 0 2px var(--rc-idle); }

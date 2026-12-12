@@ -13,6 +13,10 @@ export const rcT = (i18n, lang, key, vars = {}) => {
   return s.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? "");
 };
 
+// How many texts of `lang` are in (the card's and the shared ones): it grows once the language's file has loaded
+// (scripts/i18n-split.mjs), until then the language reads the English texts.
+export const rcLoadedTexts = (i18n, lang) => Object.keys(i18n[lang] || {}).length + Object.keys(RC_I18N[lang] || {}).length;
+
 export const rcEsc = (s) =>
   String(s ?? "").replace(
     /[&<>"']/g,
