@@ -473,8 +473,9 @@ class SolarRouterMiniCard extends rcMini(
   SolarRouterCard,
   "solar-router-mini-card",
   `
-    .mini > .badge { background: none; }
+    .mini > .badge { position: relative; background: none; }
     .ringb { width: 40px; height: 40px; }
+    .mini > .badge .ringb { position: absolute; inset: 0; pointer-events: none; }
   `,
 ) {
   getCardSize() {
@@ -502,6 +503,11 @@ class SolarRouterMiniCard extends rcMini(
     const L = 2 * Math.PI * 17;
     const ring = `<svg class="ringb" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="color-mix(in srgb, var(--c) 18%, transparent)" stroke-width="4"/><circle cx="20" cy="20" r="17" fill="none" stroke="var(--c)" stroke-width="4" stroke-linecap="round" stroke-dasharray="${(L * m.used).toFixed(1)} 999" transform="rotate(-90 20 20)"/></svg>`;
     const c = this._config;
+    // `illustration: false`: the plain mini card, like the full card's plain header, the ring around its badge.
+    if (c.illustration === false) {
+      this._paintMini({ level: m.state, icon: SR_STATE_ICONS[m.state], status: m.none ? "" : status, chips, ring });
+      return;
+    }
     this.shadowRoot.innerHTML = `<style>${RC_BASE_STYLES}${this.constructor.styles}</style>
       <ha-card class="lvl-${m.state} bn">${this._banner(m, chips ? `<div class="rs">${chips}</div>` : "", ring, m.none ? "" : status)}</ha-card>`;
     const root = this.shadowRoot;

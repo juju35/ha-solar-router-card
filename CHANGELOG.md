@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.7 - 2026-12-13
+
+### Fixes
+- **Mini card: `illustration: false` now applies to the collapsed view too** (#18). Only the expanded view honoured it: the collapsed card kept the illustrated header. It now shows the plain compact header — the state badge with the ring of the surplus routed around it, the title, the status and the flow or surplus chip — and the zoom button works as before.
+
 ## 1.0.6 - 2026-12-10
 
 ### Fixes

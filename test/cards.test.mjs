@@ -134,6 +134,25 @@ test("mini card: the ring, the surplus and the devices on it, and the zoom to th
   assert.match(card.shadowRoot.innerHTML, /class="dvs"/);
 });
 
+test("mini card: illustration false is plain collapsed and zoomed, the ring and chips kept", () => {
+  for (const illustration of [true, undefined]) {
+    const card = make("solar-router-mini-card", illustration === undefined ? BASE : { ...BASE, illustration });
+    assert.match(card.shadowRoot.innerHTML, /<ha-card class="lvl-routing bn">[\s\S]*class="banner/, `illustration ${illustration}: the banner`);
+  }
+  const card = make("solar-router-mini-card", { ...BASE, illustration: false });
+  const html = card.shadowRoot.innerHTML;
+  assert.doesNotMatch(html, /class="banner/, "no banner collapsed");
+  assert.match(html, /<div class="mini">/);
+  assert.match(html, /<button class="r g" data-id="water_heater\.cumulus" title="1\.8 kW → Water heater \+1">/);
+  assert.match(html, /<span class="st" title="Routing">/);
+  assert.match(html, /<div class="badge" title="Routing"><svg class="ringb"/, "the ring around the badge");
+  card._zoomed = true;
+  card._sig = null;
+  card._render();
+  assert.doesNotMatch(card.shadowRoot.innerHTML, /class="banner/, "no banner zoomed");
+  assert.match(card.shadowRoot.innerHTML, /class="dvs"/);
+});
+
 test("translations: every language has every English key", () => {
   const en = Object.keys(sr.SR_I18N.en);
   for (const [lang, table] of Object.entries(sr.SR_I18N)) assert.deepEqual(en.filter((k) => !(k in table)), [], lang);
