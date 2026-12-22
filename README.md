@@ -39,7 +39,7 @@ A Lovelace card for **solar surplus routing**: the surplus power, the devices it
 - **Water heaters, EV chargers, pool pumps, heaters, anything else**: each kind has its icon and colour, from the entity's domain and name (or `kind`)
 - **The surplus from a sensor or from the grid meter**: a surplus sensor (a PV router's, a surplus manager's), else what the grid meter exports plus what the devices route
 - **Status**: *Routing* while a device is on the surplus, *Surplus available* above the threshold, *Waiting for surplus* under it, *Night* once the sun has set
-- **Illustrated header**: the house and its panels, a water heater whose hot water rises with its progress, an EV charger and a pool; the surplus runs from the panels to the devices while they route; the moon by night, the dark theme darkens the picture
+- **Illustrated header**: the utility room with the panels through the window, the router showing its power and what it feeds — a water heater whose hot water rises with its progress, or an electric car on its charger; the surplus runs from the panels to the device while it routes; the moon by night, the dark theme darkens the room
 - **Mini card**: the share of the surplus being routed as a ring around the badge, the state, then the power routed → the device it feeds (or the surplus while nothing runs); its zoom button opens the full card in place
 - **Tap a tile** to open its entity's details
 - Visual editor for both cards (the device list in YAML), light and dark themes, 22 languages, no external dependency
