@@ -14,36 +14,57 @@ const SR_STATE_ICONS = {
 };
 // The colour of each kind of device: its icon, its status, its progress bar and its outline while on the surplus.
 const SR_COLORS = { water_heater: "#e8590c", ev: "#1971c2", pool: "#0c8599", heater: "#d6336c", other: "#7048e8" };
-// One loop of the banner's animation (s): the surplus runs from the panels to the devices.
+// One loop of the banner's animation (s): the surplus runs from the panels to the device.
 const SR_LOOP = 1.2;
 
 // ── Banner ───────────────────────────────────────────────────────────────────
-// The illustrated header's scene: 200 × 80, drawn to the banner's right edge. Hills, a house with its panels, a
-// water heater whose hot water rises with its progress (`level`), an EV charger and a pool beside it; the surplus runs
-// as a dashed line from the panels to the devices while they route (`flowing`). The picture's night (`night`: the dark
-// theme) darkens it; the real night (`moon`: the sun set) puts the moon in place of the sun and lights the windows.
-const srScene = ({ night, moon, flowing, level, animate }) => {
-  const hill = night ? "#24384f" : "#a8d58f";
-  const wall = night ? "#3a4656" : "#f3e3c8";
-  const roof = night ? "#5b3b30" : "#c8643a";
-  const cells = night ? "#14243f" : "#24489c";
-  const green = "#2f9e44";
-  const hot = Math.round(15 * Math.min(1, Math.max(0.15, level ?? 0.5)));
-  const run = animate && flowing ? `<animate attributeName="stroke-dashoffset" from="6" to="0" dur="${SR_LOOP}s" repeatCount="indefinite"/>` : "";
-  const sky = moon
-    ? `<circle cx="34" cy="18" r="7" fill="${night ? "#e8edf5" : "#f4f1e4"}"/><circle cx="37.5" cy="15.5" r="6" fill="${night ? "#1c3050" : "#cbe5f7"}"/>`
-    : `<circle cx="34" cy="18" r="9" fill="#ffc53d"/>`;
-  return `${sky}
-    <path d="M30 80 Q100 58 200 66 V80Z" fill="${hill}"/>
-    <rect x="86" y="42" width="56" height="38" fill="${wall}"/>
-    <path d="M78 44 L114 20 L150 44Z" fill="${roof}"/>
-    <path d="M92 38 L112 25 L130 37 L110 50Z" fill="${cells}"/>
-    <path class="flow" d="M112 36 C112 30 126 26 160 30" fill="none" stroke="${flowing ? green : night ? "#4a5566" : "#9aa3ae"}" stroke-width="2" stroke-dasharray="3 3"${flowing ? "" : ' opacity=".6"'}>${run}</path>
-    <rect x="154" y="44" width="16" height="30" rx="7" fill="${night ? "#4a515b" : "#fff"}" stroke="#b9c1cb"/><rect x="157" y="${71 - hot}" width="10" height="${hot}" rx="4" fill="#ff8a4c"/>
-    <rect x="176" y="54" width="12" height="20" rx="2" fill="${night ? "#3d444e" : "#dfe4ea"}" stroke="#9aa3ae"/><path d="M182 58 l-3 6h4l-3 6" stroke="${flowing ? green : "#9aa3ae"}" stroke-width="1.5" fill="none"/>
-    <path d="M60 74 h22" stroke="${night ? "#2f5d78" : "#7cc4e8"}" stroke-width="5" stroke-linecap="round"/>
-    <rect x="104" y="62" width="9" height="18" fill="${night ? "#2a2f38" : "#8a5a3b"}"/>
-    <rect x="92" y="56" width="8" height="7" fill="${moon ? "#f5d27a" : "#9cc7ec"}"/><rect x="126" y="56" width="8" height="7" fill="${moon ? "#f5d27a" : "#9cc7ec"}"/>`;
+// The illustrated header's scene: the utility room, 230 × 80 (x 200 to 430), drawn from the banner's right edge and fading
+// in after the text. Through the window, the panels in the sun (the moon once it has set, `moon`); on the wall, the router
+// with the power it routes or the surplus (`power`); then what it feeds: a water heater whose hot water rises with its
+// progress (`level`), or an electric car on its charger (`ev`, its progress on the screen). The surplus runs from the
+// panels to the device while it routes (`flowing`). The picture's night (`night`: the dark theme) darkens the room. No
+// ids, so that two cards on a page never share one.
+const srScene = ({ night, moon, flowing, level, power, ev, animate }) => {
+  const k = (day, dark) => (night ? dark : day);
+  // The sky follows the sun, whatever the theme: no surplus under the moon.
+  const v = (day, late) => (moon ? late : day);
+  const run = animate ? `<animate attributeName="stroke-dashoffset" from="5.1" to="0" dur="${(SR_LOOP / 2).toFixed(1)}s" repeatCount="indefinite"/>` : "";
+  const window = `<rect x="227.5" y="11.5" width="49" height="39" rx="1.5" fill="${k("#fff", "#8b95a6")}"/><svg x="230" y="14" width="44" height="34" viewBox="230 14 44 34"><rect x="230" y="14" width="44" height="34" fill="${v("#b7dff8", "#1f3255")}"/>${moon ? `<circle cx="260.8" cy="23.52" r="9.6" fill="${v("#ffdf70", "#dfe8ff")}" opacity="${v("0.26", "0.14")}"/><circle cx="260.8" cy="23.52" r="3.2" fill="#f1ecd2"/><g fill="#d6cfae" opacity=".8"><circle cx="258.8" cy="22.02" r="0.77"/><circle cx="263" cy="24.92" r="0.96"/><circle cx="260.2" cy="26.92" r="0.48"/></g>` : `<circle cx="261.68" cy="24.2" r="10.8" fill="${v("#ffdf70", "#dfe8ff")}" opacity="${v("0.26", "0.14")}"/><circle cx="261.68" cy="24.2" r="3.6" fill="#ffb400"/>`}<g transform="translate(243.2 28.28) scale(0.32)"><g fill="${v("#e7f0f9", "#485c7e")}"><circle cx="-17" cy="0" r="7.5"/><circle cx="-8" cy="-7" r="9.5"/><circle cx="5" cy="-10" r="12"/><circle cx="17" cy="-3" r="9"/><circle cx="25" cy="2" r="5.6"/><rect x="-25" y="-2" width="56" height="9.6" rx="4.8"/></g><path d="M-15 -6a9 9 0 0 1 9 -7M-1 -17a11 11 0 0 1 9 -2.4" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none" opacity="${v("1", "0.22")}"/><path d="M-7 3a7 7 0 0 1 9 -5M9 4a8 8 0 0 1 9 -6" stroke="${v("#b7cfe6", "#2c3c5b")}" stroke-width="1.5" stroke-linecap="round" fill="none" opacity=".75"/></g><path d="M230 41.88q13.2 -6.12 26.4 -1.7t22 0V48H230Z" fill="${v("#8ccb6d", "#1f4a3a")}"/></svg><path d="M252 14V48M230 31H274" stroke="${k("#fff", "#8b95a6")}" stroke-width="1.7"/><rect x="225.5" y="50" width="53" height="2.4" rx="1" fill="${k("#e6e9ee", "#717b8c")}"/><path d="M234 36h11l4.95 9h-11Z" fill="${v("#1f5cc4", "#16387a")}" stroke="${v("#cfe0ff", "#5b7fc0")}" stroke-width="1"/><path d="M239.5 36l4.95 9M236.47 40.5h11" stroke="${v("#cfe0ff", "#5b7fc0")}" stroke-width="0.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M246 36h11l4.95 9h-11Z" fill="${v("#1f5cc4", "#16387a")}" stroke="${v("#cfe0ff", "#5b7fc0")}" stroke-width="1"/><path d="M251.5 36l4.95 9M248.47 40.5h11" stroke="${v("#cfe0ff", "#5b7fc0")}" stroke-width="0.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M258 36h11l4.95 9h-11Z" fill="${v("#1f5cc4", "#16387a")}" stroke="${v("#cfe0ff", "#5b7fc0")}" stroke-width="1"/><path d="M263.5 36l4.95 9M260.48 40.5h11" stroke="${v("#cfe0ff", "#5b7fc0")}" stroke-width="0.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const text = rcEsc(power);
+  const size = text.length > 7 ? 6 : text.length > 6 ? 7 : 8.5;
+  const sign = flowing
+    ? `<path d="M319 40l-7 9h5l-2 8l8 -10h-5.5Z" fill="#ffb400">${animate ? `<animate attributeName="opacity" values="1;.5;1" dur="${SR_LOOP}s" repeatCount="indefinite"/>` : ""}</path>`
+    : `<path d="M313 47h10M313 51h10" stroke="#8b98a8" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+  // The router stands closer to the window when the car needs the room.
+  const router = `<g${ev ? ' transform="translate(-14 -4)"' : ""}><rect x="300" y="20" width="34" height="40" fill="${k("#fff", "#5b687c")}" rx="3" stroke="${k("#b9c5d1", "#7f8da3")}"/><rect x="304" y="24" width="26" height="13" fill="#16352b" rx="1"/><text x="317" y="33.5" text-anchor="middle" font-size="${size}" font-weight="700" font-family="Roboto, Arial, sans-serif" fill="#6ee7a0">${text}</text>${sign}</g>`;
+  if (ev) {
+    const share = level == null ? "EV" : `${Math.round(level * 100)}%`;
+    return `${window}${router}${flowing ? `<path class="flow" d="M276 36Q280 38 285 36" stroke="#ff9f1a" stroke-width="2.4" stroke-dasharray=".1 5" stroke-linecap="round" fill="none">${run}</path><path class="flow" d="M319 26Q360 2 399 22" stroke="#35b55a" stroke-width="2.6" stroke-dasharray=".1 5" stroke-linecap="round" fill="none">${run}</path>` : ""}
+      <rect x="400" y="14" width="24" height="34" fill="${k("#eaeff3", "#95a0af")}" rx="5" stroke="#9fb0bf"/><rect x="404" y="19" width="16" height="9" fill="#1b2430" rx="1.5"/><text x="412" y="26" text-anchor="middle" font-size="6.5" font-weight="700" fill="#7ff0a8" font-family="Roboto, Arial, sans-serif">${share}</text><circle cx="412" cy="38" r="5.5" fill="${flowing ? "#2fae54" : "#9aa7b4"}"/><g transform="translate(412 38) scale(0.6)"><path d="M1.5 -7l-6 8h4l-1.5 6l6.5 -8.5h-4.2Z" fill="#fff"/></g><path d="M412 48Q426 66 414 70T398 66" stroke="#24303d" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(306 80.5) scale(0.9)"><ellipse cx="52" cy="0" rx="54" ry="2.4" fill="#000" opacity=".28"/>${night ? `<path d="M101 -17L142 -14V-1L103 -12Z" fill="${k("#bad8ee", "#ecc985")}"/>` : ""}<path d="M14 -37.5H53" fill="none" stroke="${k("#5a6673", "#8b98a8")}" stroke-width="1.5" stroke-linecap="round"/><path d="M18 -37.5v2M49 -37.5v2" stroke="${k("#5a6673", "#8b98a8")}" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 -8Q0 -9 .6 -13L2 -21Q2.5 -24 5 -26L10.5 -33.5Q12 -35.8 15.5 -36H50Q55 -36 59 -33L72.5 -23.5Q90 -22 97.5 -18.5Q102.5 -16 103 -11.5L103.2 -8Q103.2 -5.5 100.5 -5.5H4.5Q2 -5.5 2 -8Z" fill="${k("#3ea279", "#368365")}"/><path d="M8.5 -24L13.5 -31.8Q14.3 -33 16 -33H28.5V-23.5H9.5Q8 -23.5 8.5 -24ZM30.8 -33H46.5V-23.5H30.8ZM48.8 -33H50.5Q54 -33 56.5 -31.2L66.5 -24Q66.8 -23.5 66 -23.5H48.8Z" fill="${k("#bad8ee", "#ecc985")}"/><path d="M15 -33h5l-4 9.5h-5.5ZM37 -33h4.5l-4 9.5H33ZM53 -32.7l3.5 1.6l-3 7.6h-4Z" fill="#fff" opacity=".35"/><path d="M4 -20.5Q50 -22.5 97 -17" stroke="#fff" stroke-width="0.9" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".4"/><path d="M29.6 -23.5V-8M47.7 -23.5V-7.5M66 -23Q68 -16 66 -7.5" stroke="#08233f" stroke-width="0.8" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".45"/><rect x="33" y="-19.3" width="5" height="1.5" fill="${k("#dfe9f2", "#b9c7d6")}" rx="0.7"/><rect x="51" y="-19.3" width="5" height="1.5" fill="${k("#dfe9f2", "#b9c7d6")}" rx="0.7"/><path d="M63 -25.5q4.5 -1.5 5 1.5q0 1.5 -1.5 1.5h-3.5Z" fill="${k("#1d7352", "#1c5540")}"/><path d="M3 -10H101.5Q103.2 -9 103.2 -7.5Q103 -4.5 100 -4.5H5Q2 -4.5 2 -7.5Z" fill="#2a323c"/><path d="M9 -5a11 11 0 0 1 22 0ZM73 -5a11 11 0 0 1 22 0Z" fill="#12171d"/><path d="M94.5 -19.5q5.5 1.8 7.3 5.2l-7.8 -1.3q-2 -2.5 .5 -3.9Z" fill="${k("#fffbe6", "#fff2b8")}"/><path d="M2 -21l4.5 .3q.8 2.7 -1.3 4l-4 .2Z" fill="#e5383b"/><circle cx="20" cy="-8.5" r="8.5" fill="#1b2027"/><circle cx="20" cy="-8.5" r="5.7" fill="${k("#d3dae1", "#a3aebb")}"/><circle cx="20" cy="-8.5" r="4.6" fill="#4b5560"/><rect x="19.1" y="-13.6" width="1.8" height="5" rx=".7" fill="${k("#e8edf1", "#b9c3ce")}" transform="rotate(0 20 -8.5)"/><rect x="19.1" y="-13.6" width="1.8" height="5" rx=".7" fill="${k("#e8edf1", "#b9c3ce")}" transform="rotate(72 20 -8.5)"/><rect x="19.1" y="-13.6" width="1.8" height="5" rx=".7" fill="${k("#e8edf1", "#b9c3ce")}" transform="rotate(144 20 -8.5)"/><rect x="19.1" y="-13.6" width="1.8" height="5" rx=".7" fill="${k("#e8edf1", "#b9c3ce")}" transform="rotate(216 20 -8.5)"/><rect x="19.1" y="-13.6" width="1.8" height="5" rx=".7" fill="${k("#e8edf1", "#b9c3ce")}" transform="rotate(288 20 -8.5)"/><circle cx="20" cy="-8.5" r="1.5" fill="#59636f"/><circle cx="84" cy="-8.5" r="8.5" fill="#1b2027"/><circle cx="84" cy="-8.5" r="5.7" fill="${k("#d3dae1", "#a3aebb")}"/><circle cx="84" cy="-8.5" r="4.6" fill="#4b5560"/><rect x="83.1" y="-13.6" width="1.8" height="5" rx=".7" fill="${k("#e8edf1", "#b9c3ce")}" transform="rotate(0 84 -8.5)"/><rect x="83.1" y="-13.6" width="1.8" height="5" rx=".7" fill="${k("#e8edf1", "#b9c3ce")}" transform="rotate(72 84 -8.5)"/><rect x="83.1" y="-13.6" width="1.8" height="5" rx=".7" fill="${k("#e8edf1", "#b9c3ce")}" transform="rotate(144 84 -8.5)"/><rect x="83.1" y="-13.6" width="1.8" height="5" rx=".7" fill="${k("#e8edf1", "#b9c3ce")}" transform="rotate(216 84 -8.5)"/><rect x="83.1" y="-13.6" width="1.8" height="5" rx=".7" fill="${k("#e8edf1", "#b9c3ce")}" transform="rotate(288 84 -8.5)"/><circle cx="84" cy="-8.5" r="1.5" fill="#59636f"/></g>`;
+  }
+  // The hot water: up to the device's progress, else the whole tank while it is fed.
+  const hot = Math.round(43 * Math.min(1, Math.max(0, level ?? (flowing ? 1 : 0))));
+  const tank = (fill) => `<path d="M370 34q8 -5 16 0t16 0V64q0 8 -8 8h-16q-8 0 -8 -8Z" fill="${fill}"/>`;
+  const heat = flowing ? `<path d="M378 58q-3 -5 0 -9M386 58q-3 -5 0 -9M394 58q-3 -5 0 -9" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".8">${animate ? `<animate attributeName="opacity" values=".3;.9;.3" dur="${SR_LOOP * 2}s" repeatCount="indefinite"/>` : ""}</path>` : "";
+  return `${window}${router}${flowing ? `<path class="flow" d="M276 40Q288 42 299 40" stroke="#ff9f1a" stroke-width="2.4" stroke-dasharray=".1 5" stroke-linecap="round" fill="none">${run}</path><path class="flow" d="M335 44Q350 44 350 54T364 58" stroke="#35b55a" stroke-width="2.4" stroke-dasharray=".1 5" stroke-linecap="round" fill="none">${run}</path>` : ""}
+    <rect x="366" y="8" width="40" height="68" fill="${k("#e6ebef", "#768296")}" rx="11" stroke="${k("#b3bfca", "#59667a")}"/>${tank("#67a5db")}${hot ? `<svg x="366" y="${72 - hot}" width="40" height="${hot}" viewBox="366 ${72 - hot} 40 ${hot}">${tank("#f98a44")}</svg>` : ""}${heat}<circle cx="386" cy="21" r="6" fill="#fff" stroke="#8b98a8"/><path d="M386 21l3 -3.5" stroke="#e5484d" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="371" y="76" width="5" height="4" fill="#7b8794"/><rect x="396" y="76" width="5" height="4" fill="#7b8794"/><path d="M412 8V34q0 5 -6 5M418 8V58q0 5 -12 5" stroke="#c0703a" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+};
+
+// The picture fades in right of the header's text, whatever its length and the card's width: --sf0 and --sf1 are where
+// the fade starts and ends in the picture. `limit`: the share of the picture the text may cover at most.
+const fitScene = (root, text, limit) => {
+  const banner = root?.querySelector?.(".banner");
+  const box = banner?.querySelector?.(".room")?.getBoundingClientRect?.();
+  if (!box?.width || !banner.style?.setProperty) return;
+  let end = 0;
+  for (const n of banner.querySelectorAll(text)) {
+    const range = document.createRange();
+    range.selectNodeContents(n);
+    end = Math.max(end, Math.min(n.getBoundingClientRect().right, range.getBoundingClientRect().right));
+  }
+  const from = Math.round(Math.min(Math.max(end - box.left - 4, 0), box.width * limit));
+  banner.style.setProperty("--sf0", `${from}px`);
+  banner.style.setProperty("--sf1", `${from + Math.round(box.width * 0.15)}px`);
 };
 
 // The status pill's place, decided by measurement after each render and each new width (the same rule on every
@@ -241,14 +262,20 @@ class SolarRouterCard extends RcCard {
     }
   }
 
-  // The illustrated header: the badge (the state's icon, in the state's colour), the title and `sub` on the sky at
-  // the left, the house and its devices at the right, a 10 px grass strip edge to edge. `ring`: the mini card's share
+  // The illustrated header: the badge (the state's icon, in the state's colour), the title and `sub` on the wall at
+  // the left, the router and what it feeds at the right, a 10 px tiled strip edge to edge. `ring`: the mini card's share
   // of the surplus being routed, around the badge.
   _banner(m, sub, ring = "", pill = "") {
     const c = this._config;
     const nav = c.navigation_path;
     const night = this._night();
-    const scene = srScene({ night, moon: m.moon, flowing: m.state === "routing", level: m.level, animate: this._animate() });
+    // What the picture feeds: the device on the surplus, else the water heater, else the first one.
+    const lead = m.devices.find((d) => d.active) || m.devices.find((d) => d.kind === "water_heater") || m.devices[0];
+    const ev = lead?.kind === "ev";
+    const flowing = m.state === "routing";
+    const watts = flowing && m.routing ? m.routing : m.surplus;
+    const power = watts == null ? "—" : watts < 50 ? "0 W" : this._kw(watts, 1);
+    const scene = srScene({ night, moon: m.moon, flowing, level: ev ? lead.progress?.share : m.level, power, ev, animate: this._animate() });
     const chip = pill ? `<span class="bpill" title="${rcEsc(pill)}" aria-label="${rcEsc(pill)}"><span class="bdot"></span><span class="bpt">${rcEsc(pill)}</span></span>` : "";
     return `
       <div class="banner${night ? " night" : ""}">
@@ -256,7 +283,7 @@ class SolarRouterCard extends RcCard {
           <div class="badge">${ring}<ha-icon icon="${SR_STATE_ICONS[m.state]}"></ha-icon></div>
           <div class="tt"><div class="trow"><div class="title">${rcEsc(m.name)}</div>${chip}</div>${sub}</div>
         </div>
-        <svg class="room" viewBox="0 0 200 80" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">${scene}</svg>
+        <svg class="room" viewBox="200 0 230 80" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">${scene}</svg>
         <div class="ground"></div>
       </div>`;
   }
@@ -267,6 +294,7 @@ class SolarRouterCard extends RcCard {
       const banner = row.closest(".banner");
       srPlacePill(banner || row.closest(".head"), row, banner?.querySelector(".ground"));
     }
+    fitScene(this.shadowRoot, ".head :is(.title, .subt, .bpill, .r, .strip i)", 0.55);
   }
 
   _sub(m) {
@@ -367,9 +395,9 @@ class SolarRouterCard extends RcCard {
     /* Illustrated header (banner): 90 px, edge to edge, the title on the sky, the house and its devices at the right,
        a 10 px grass strip at the bottom. The badge's icon is in the state's colour, grey when idle, by day and night. */
     .banner { position: relative; display: flex; height: 90px; margin: -12px -12px 0; overflow: hidden;
-              background: linear-gradient(180deg, #d6ecfb 0%, #bfe0f6 100%);
+              background: repeating-linear-gradient(rgba(255,255,255,.75) 0 1px, transparent 1px 8px), conic-gradient(at 1px 8px, transparent 75%, rgba(255,255,255,.75) 0) 0 0 / 20px 16px, conic-gradient(at 1px 8px, transparent 75%, rgba(255,255,255,.75) 0) 10px 8px / 20px 16px, linear-gradient(#eef3f7, #d9e3eb);
               --bt: #0d2a45; --bs: #3b5b78; --ic: color-mix(in srgb, var(--c) 85%, #10283f); --sw: min(200px, 56%); }
-    .banner.night { background: linear-gradient(180deg, #142339 0%, #1d3150 100%); --bt: #fff; --bs: rgba(255,255,255,.78); --ic: color-mix(in srgb, var(--c) 72%, #fff); }
+    .banner.night { background: repeating-linear-gradient(rgba(255,255,255,.05) 0 1px, transparent 1px 8px), conic-gradient(at 1px 8px, transparent 75%, rgba(255,255,255,.05) 0) 0 0 / 20px 16px, conic-gradient(at 1px 8px, transparent 75%, rgba(255,255,255,.05) 0) 10px 8px / 20px 16px, linear-gradient(#26323f, #323f4e); --bt: #fff; --bs: rgba(255,255,255,.78); --ic: color-mix(in srgb, var(--c) 72%, #fff); }
     .lvl-waiting .banner, .lvl-night .banner, .lvl-none .banner { --ic: #6b7680; }
     .lvl-waiting .banner.night, .lvl-night .banner.night, .lvl-none .banner.night { --ic: #a7b0b8; }
     .banner .head { position: relative; z-index: 1; flex: 1; min-width: 0; height: 80px; box-sizing: border-box;
@@ -379,9 +407,12 @@ class SolarRouterCard extends RcCard {
     .banner.night .badge { background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
     .banner .title { color: var(--bt); }
     .banner .subt { color: var(--bs); font-size: 13px; }
-    .banner .room { position: absolute; right: 0; bottom: 10px; width: var(--sw); height: calc(80px * var(--sk, 1)); }
-    .banner .ground { position: absolute; left: 0; right: 0; bottom: 0; height: 10px; background: repeating-linear-gradient(90deg, #5aa83c 0 22px, #6fbe4e 22px 44px); }
-    .banner.night .ground { background: repeating-linear-gradient(90deg, #1f3a2a 0 22px, #25442f 22px 44px); }
+    /* --sw is the width the text leaves the picture, which fades in after it; --sk its scale. */
+    .banner .room { position: absolute; right: 0; bottom: 10px; width: calc(230px * var(--sk, 1)); height: calc(80px * var(--sk, 1)); overflow: hidden;
+                    -webkit-mask-image: linear-gradient(90deg, transparent var(--sf0, 0px), #000 var(--sf1, 34px), #000 calc(100% - var(--sf2, 0px)), transparent); mask-image: linear-gradient(90deg, transparent var(--sf0, 0px), #000 var(--sf1, 34px), #000 calc(100% - var(--sf2, 0px)), transparent); }
+    .banner:has(.zoom) .room { right: 26px; --sf2: 14px; }
+    .banner .ground { position: absolute; left: 0; right: 0; bottom: 0; height: 10px; background: linear-gradient(#a3afb9, #a3afb9) 0 0 / 100% 1px no-repeat, repeating-linear-gradient(90deg, #aeb9c2 0 1px, #cbd3da 1px 20px); }
+    .banner.night .ground { background: linear-gradient(#5a6574, #5a6574) 0 0 / 100% 1px no-repeat, repeating-linear-gradient(90deg, #333d4a 0 1px, #434e5c 1px 20px); }
     /* The mini card's expand / collapse button: 24 px, frosted, 5 px from the banner's top right corner. */
     .banner .zoom { position: absolute; z-index: 2; top: 5px; right: 5px; width: 24px; height: 24px; margin: 0; color: #33506b;
                     background: rgba(255,255,255,.55); box-shadow: inset 0 0 0 1px rgba(255,255,255,.7); backdrop-filter: blur(4px); }
@@ -419,10 +450,10 @@ class SolarRouterCard extends RcCard {
     /* The mini card: the banner alone, its readings as chips on the sky. */
     ha-card.bn { padding: 0; }
     ha-card.bn > .banner { margin: 0; --sw: min(200px, 46%); }
-    /* Narrower cards: the scene is drawn smaller (75 %, 62 %, then 50 % of its height, its left part cropped). */
-    @container (max-width: 420px) { .banner, ha-card.bn > .banner { --sw: 150px; --sk: .75; } }
-    @container (max-width: 340px) { .banner, ha-card.bn > .banner { --sw: 112px; --sk: .62; } }
-    @container (max-width: 260px) { .banner, ha-card.bn > .banner { --sw: 70px; --sk: .5; } }
+    /* Narrower cards: the scene is drawn smaller (75 %, then 55 % of its height). */
+    @container (max-width: 420px) { .banner, ha-card.bn > .banner { --sw: 150px; } }
+    @container (max-width: 340px) { .banner, ha-card.bn > .banner { --sw: 112px; --sk: .75; } }
+    @container (max-width: 260px) { .banner, ha-card.bn > .banner { --sw: 70px; --sk: .55; } }
     /* The chips that do not fit wrap to a second line, hidden: never a chip cut to "R…". */
     .banner .rs { display: flex; flex-wrap: wrap; gap: 4px; height: 20px; margin: 3px 0 0 -2px; min-width: 0; overflow: hidden; }
     .banner .r { flex: none; line-height: 20px; padding: 0 7px; color: var(--bt); background: rgba(255,255,255,.62); }
