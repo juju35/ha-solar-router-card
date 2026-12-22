@@ -67,7 +67,7 @@ test("full card: the band, one tile per device with its state, power, progress a
   assert.match(html, /<span class="dn">Pool pump<\/span><span class="ds">Waiting for surplus<\/span>/);
   assert.match(html, /<span class="pb"><span style="width:86%"><\/span><\/span>/, "58 °C from 15 toward 65: 86 %");
   assert.match(html, /3\.1 kWh today/);
-  assert.match(html, /class="flow"[^>]*stroke="#2f9e44"/, "the surplus runs to the devices in the banner");
+  assert.match(html, /class="flow"[^>]*stroke="#35b55a"/, "the surplus runs to the device in the banner");
 });
 
 test("surplus from the grid meter: what is exported plus what the devices route", () => {
