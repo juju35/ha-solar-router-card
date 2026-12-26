@@ -539,8 +539,7 @@ class SolarRouterMiniCard extends rcMini(
       this._paintMini({ level: m.state, icon: SR_STATE_ICONS[m.state], status: m.none ? "" : status, chips, ring });
       return;
     }
-    this.shadowRoot.innerHTML = `<style>${RC_BASE_STYLES}${this.constructor.styles}</style>
-      <ha-card class="lvl-${m.state} bn">${this._banner(m, chips ? `<div class="rs">${chips}</div>` : "", ring, m.none ? "" : status)}</ha-card>`;
+    this._fill(`lvl-${m.state} bn`, this._banner(m, chips ? `<div class="rs">${chips}</div>` : "", ring, m.none ? "" : status));
     const root = this.shadowRoot;
     if (c.navigation_path) rcBindNav(root.querySelector(".head"), c.navigation_path);
     for (const el of root.querySelectorAll(".r[data-id]")) el.addEventListener("click", () => rcMoreInfo(this, el.dataset.id));
