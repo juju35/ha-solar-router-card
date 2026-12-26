@@ -335,13 +335,11 @@ class SolarRouterCard extends RcCard {
             <div class="tt"><div class="trow"><div class="title">${rcEsc(m.name)}</div>${m.none ? "" : `<span class="pill" title="${rcEsc(status)}" aria-label="${rcEsc(status)}"><span class="pt">${rcEsc(status)}</span></span>`}</div>${subHtml}</div>
           </div>`;
     if (m.none) {
-      this._paint("none", `${head}<div class="box hint">${rcEsc(this._t("no_router"))}</div>`, "");
-      this._fitPill();
+      if (this._paint("none", `${head}<div class="box hint">${rcEsc(this._t("no_router"))}</div>`, "")) this._fitPill();
       return;
     }
     const devices = m.devices.length ? `<div class="dvs">${m.devices.map((d) => this._device(d)).join("")}</div>` : `<div class="box hint">${rcEsc(this._t("no_devices"))}</div>`;
-    this._paint(m.state, head + this._band(m) + devices, "");
-    this._fitPill();
+    if (this._paint(m.state, head + this._band(m) + devices, "")) this._fitPill();
   }
 
   _bindAfter(root) {
@@ -539,7 +537,7 @@ class SolarRouterMiniCard extends rcMini(
       this._paintMini({ level: m.state, icon: SR_STATE_ICONS[m.state], status: m.none ? "" : status, chips, ring });
       return;
     }
-    this._fill(`lvl-${m.state} bn`, this._banner(m, chips ? `<div class="rs">${chips}</div>` : "", ring, m.none ? "" : status));
+    if (!this._fill(`lvl-${m.state} bn`, this._banner(m, chips ? `<div class="rs">${chips}</div>` : "", ring, m.none ? "" : status))) return;
     const root = this.shadowRoot;
     if (c.navigation_path) rcBindNav(root.querySelector(".head"), c.navigation_path);
     for (const el of root.querySelectorAll(".r[data-id]")) el.addEventListener("click", () => rcMoreInfo(this, el.dataset.id));
