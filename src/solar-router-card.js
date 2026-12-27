@@ -354,7 +354,7 @@ class SolarRouterCard extends RcCard {
   }
 
   _bindAfter(root) {
-    for (const b of root.querySelectorAll(".bi[data-id], .dv[data-id]") || []) b.addEventListener("click", () => rcMoreInfo(this, b.dataset.id));
+    for (const b of root.querySelectorAll(".bi[data-id], .dv[data-id]") || []) rcOn(b, "click", () => rcMoreInfo(this, b.dataset.id));
   }
 
   static styles = `
@@ -551,7 +551,7 @@ class SolarRouterMiniCard extends rcMini(
     if (!this._fill(`lvl-${m.state} bn`, this._banner(m, chips ? `<div class="rs">${chips}</div>` : "", ring, m.none ? "" : status))) return;
     const root = this.shadowRoot;
     if (c.navigation_path) rcBindNav(root.querySelector(".head"), c.navigation_path);
-    for (const el of root.querySelectorAll(".r[data-id]")) el.addEventListener("click", () => rcMoreInfo(this, el.dataset.id));
+    for (const el of root.querySelectorAll(".r[data-id]")) rcOn(el, "click", () => rcMoreInfo(this, el.dataset.id));
     this._fitPill();
   }
 }
