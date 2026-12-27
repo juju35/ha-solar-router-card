@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+- **Header**: the car of the picture is a new, more detailed green one, shown when the surplus charges it.
+
 ## 1.1.2 - 2026-12-27
 
 ### Performance
