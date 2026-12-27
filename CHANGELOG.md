@@ -1,9 +1,11 @@
 # Changelog
 
-## Unreleased
+## 1.1.3 - 2026-12-27
 
 ### Fixes
 - **Header**: the car of the picture is a new, more detailed green one, shown when the surplus charges it.
+- With the classic header (`illustration: false`), a page scrolled to its end no longer moves up when the card is drawn again.
+- When a value changes, the card is updated in place instead of being written again: hover, focus, scroll and animations are kept.
 
 ## 1.1.2 - 2026-12-27
 
