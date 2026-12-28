@@ -62,8 +62,8 @@ export const srCars = () => {
   return srCarsLoad;
 };
 
-// { car, paint } of an options object, nothing else.
-export const srCarOf = (o) => (o?.car ? { car: o.car, ...(o.paint != null && { paint: o.paint }) } : {});
+// The car of an options object, `model` and `paint` in the YAML, as the value of the picker.
+export const srCarOf = (o) => (o?.model ? { car: o.model, ...(o.paint != null && { paint: o.paint }) } : {});
 
 export class SrCarPicker extends HTMLElement {
   constructor() {
@@ -257,4 +257,4 @@ export const srPickers = (editor, cars, t, lang) => {
   });
 };
 // An options object with another car: the former one and its paint leave.
-export const srWithCar = ({ car: _car, paint: _paint, ...rest }, value) => ({ ...rest, ...value });
+export const srWithCar = ({ model: _model, paint: _paint, ...rest }, { car, ...paint }) => ({ ...rest, ...(car && { model: car }), ...paint });

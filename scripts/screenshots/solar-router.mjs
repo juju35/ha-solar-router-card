@@ -9,7 +9,7 @@ import { setup } from "./mock.mjs";
 const still = (file, s) => pair(file, { ...s, config: { animations: false, ...s.config } });
 const scenes = ["surplus", "waiting", "night"].flatMap((scene) => still(scene, { scene }));
 // A car of the catalogue on its charger: sr-catalogue.
-const catalogue = still("catalogue", { scene: "charging", config: { car: "renault-megane-e-tech-electric" } });
+const catalogue = still("catalogue", { scene: "charging", config: { model: "renault-megane-e-tech-electric" } });
 await shoot({ prefix: "sr", tag: "solar-router-card", shots: [...scenes, ...catalogue, ...still("narrow", { scene: "routing", width: 300 })], setup });
 await shoot({
   prefix: "sr-mini",

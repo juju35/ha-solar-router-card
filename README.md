@@ -129,7 +129,7 @@ surplus: sensor.solar_surplus
 | `navigation_path` | string | | Both: a tap on the header opens this dashboard path |
 | `illustration` | boolean | `true` | Both: the illustrated header (`false`: the classic header) |
 | `illustration_theme` | string | `auto` | Both: `auto` (follows the Home Assistant theme: night with a dark theme, day with a light theme), `day` or `night` |
-| `car` | string | | Both: the car on its charger in the header, a [car of the catalogue](#a-car-of-the-catalogue) |
+| `model` | string | | Both: the car on its charger in the header, a [car of the catalogue](#a-car-of-the-catalogue) |
 | `paint` | string | the drawing's own | Both: the paint of that car, a hex colour (`"#335688"`) |
 | `animations` | boolean | `true` | Both: the surplus running to the devices |
 | `zoom` | boolean | `true` | Mini card: the zoom button |
@@ -144,7 +144,7 @@ When the surplus charges an electric car, the header shows it on its charger. It
 ```yaml
 type: custom:solar-router-card
 surplus: sensor.solar_surplus
-car: renault-megane-e-tech-electric
+model: renault-megane-e-tech-electric
 paint: "#335688"            # optional: the drawing's own paint by default
 ```
 
@@ -164,7 +164,7 @@ The drawings are served by [jsDelivr](https://www.jsdelivr.com): the card loads 
 
 **Routing** is animated: the surplus runs as a dashed line from the panels to the devices while they route (still with `animations: false`, or when the system asks for reduced motion).
 
-**A car of the catalogue** (`car`):
+**A car of the catalogue** (`model`):
 
 | Light | Dark |
 |---|---|
