@@ -101,10 +101,11 @@ const srCityCar = (x, y, w, { night } = {}) => {
 // The illustrated header's scene: the utility room, 230 × 80 (x 200 to 430), drawn from the banner's right edge and fading
 // in after the text. Through the window, the panels in the sun (the moon once it has set, `moon`); on the wall, the router
 // with the power it routes or the surplus (`power`); then what it feeds: a water heater whose hot water rises with its
-// progress (`level`), or an electric car on its charger (`ev`, its progress on the screen). The surplus runs from the
+// progress (`level`), or an electric car on its charger (`ev`, its progress on the screen; `own`: a car of the
+// catalogue). The surplus runs from the
 // panels to the device while it routes (`flowing`). The picture's night (`night`: the dark theme) darkens the room. No
 // ids, so that two cards on a page never share one.
-const srScene = ({ night, moon, flowing, level, power, ev, animate }) => {
+const srScene = ({ night, moon, flowing, level, power, ev, own, animate }) => {
   const k = (day, dark) => (night ? dark : day);
   // The sky follows the sun, whatever the theme: no surplus under the moon.
   const v = (day, late) => (moon ? late : day);
@@ -120,7 +121,7 @@ const srScene = ({ night, moon, flowing, level, power, ev, animate }) => {
   if (ev) {
     const share = level == null ? "EV" : `${Math.round(level * 100)}%`;
     return `${window}${router}${flowing ? `<path class="flow" d="M276 36Q280 38 285 36" stroke="#ff9f1a" stroke-width="2.4" stroke-dasharray=".1 5" stroke-linecap="round" fill="none">${run}</path><path class="flow" d="M319 26Q360 2 399 22" stroke="#35b55a" stroke-width="2.6" stroke-dasharray=".1 5" stroke-linecap="round" fill="none">${run}</path>` : ""}
-      <rect x="400" y="14" width="24" height="34" fill="${k("#eaeff3", "#95a0af")}" rx="5" stroke="#9fb0bf"/><rect x="404" y="19" width="16" height="9" fill="#1b2430" rx="1.5"/><text x="412" y="26" text-anchor="middle" font-size="6.5" font-weight="700" fill="#7ff0a8" font-family="Roboto, Arial, sans-serif">${share}</text><circle cx="412" cy="38" r="5.5" fill="${flowing ? "#2fae54" : "#9aa7b4"}"/><g transform="translate(412 38) scale(0.6)"><path d="M1.5 -7l-6 8h4l-1.5 6l6.5 -8.5h-4.2Z" fill="#fff"/></g><path d="M412 48Q426 66 414 70T398 66" stroke="#24303d" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="353" cy="80.5" rx="49" ry="2.2" fill="#000" opacity=".28"/>${srCityCar(303, 80.5, 98, { night })}`;
+      <rect x="400" y="14" width="24" height="34" fill="${k("#eaeff3", "#95a0af")}" rx="5" stroke="#9fb0bf"/><rect x="404" y="19" width="16" height="9" fill="#1b2430" rx="1.5"/><text x="412" y="26" text-anchor="middle" font-size="6.5" font-weight="700" fill="#7ff0a8" font-family="Roboto, Arial, sans-serif">${share}</text><circle cx="412" cy="38" r="5.5" fill="${flowing ? "#2fae54" : "#9aa7b4"}"/><g transform="translate(412 38) scale(0.6)"><path d="M1.5 -7l-6 8h4l-1.5 6l6.5 -8.5h-4.2Z" fill="#fff"/></g><path d="M412 48Q426 66 414 70T398 66" stroke="#24303d" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="353" cy="80.5" rx="49" ry="2.2" fill="#000" opacity=".28"/>${srCarImage({ ...own, night }, 352, 80.5, 106) ?? srCityCar(303, 80.5, 98, { night })}`;
   }
   // The hot water: up to the device's progress, else the whole tank while it is fed.
   const hot = Math.round(43 * Math.min(1, Math.max(0, level ?? (flowing ? 1 : 0))));
@@ -355,7 +356,7 @@ class SolarRouterCard extends RcCard {
     const flowing = m.state === "routing";
     const watts = flowing && m.routing ? m.routing : m.surplus;
     const power = watts == null ? "—" : watts < 50 ? "0 W" : this._kw(watts, 1);
-    const scene = srScene({ night, moon: m.moon, flowing, level: ev ? lead.progress?.share : m.level, power, ev, animate: this._animate() });
+    const scene = srScene({ night, moon: m.moon, flowing, level: ev ? lead.progress?.share : m.level, power, ev, own: { ...srCarOf(c), redraw: this._redraw }, animate: this._animate() });
     const chip = pill ? `<span class="bpill" title="${rcEsc(pill)}" aria-label="${rcEsc(pill)}"><span class="bdot"></span><span class="bpt">${rcEsc(pill)}</span></span>` : "";
     return `
       <div class="banner${night ? " night" : ""}">
@@ -577,8 +578,12 @@ const srSchema = (booleans) => (lang) => [
 
 const SR_HELPERS = ["surplus", "grid", "routed", "threshold", "title", "devices", "zoom", "language"];
 
+// The car on the charger: one of the catalogue instead of the drawn one.
+const srEditorCars = (c) => [{ value: srCarOf(c), write: (value) => srWithCar(c, value) }];
+
 const SolarRouterCardEditor = rcEditor({
   card: SolarRouterCard,
+  cars: srEditorCars,
   helpers: SR_HELPERS,
   schema: srSchema(["show_title", "show_subtitle", "illustration", "animations"]),
 });
@@ -638,6 +643,7 @@ class SolarRouterMiniCard extends rcMini(
 
 const SolarRouterMiniCardEditor = rcEditor({
   card: SolarRouterMiniCard,
+  cars: srEditorCars,
   helpers: SR_HELPERS,
   schema: srSchema(["show_title", "show_subtitle", "illustration", "animations", "zoom"]),
 });

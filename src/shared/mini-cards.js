@@ -13,6 +13,7 @@ import { rcOutside, rcUnzoom, rcZoomClick, rcZoomIcon, watchOutside } from "./ov
 import { rcBindNav, rcEsc, rcLang, rcLoadedTexts, rcMemo, rcMoreInfo, rcT } from "./helpers.js";
 import { RC_MINI_STYLES } from "./common-styles.js";
 import { rcOn, rcIsOwn } from "./in-place-redraw.js";
+import { srPickers } from "./car-picker.js";
 
 export const rcMini = (Base, tag, styles, { alertsOnly = false } = {}) =>
   class extends Base {
@@ -173,7 +174,8 @@ export const rcListIds = (list) => (Array.isArray(list) ? list.map((e) => (typeo
 export const rcListKeep = (ids, before) =>
   Array.isArray(ids) ? ids.map((id) => (Array.isArray(before) ? before.find((e) => typeof e === "object" && e?.entity === id) : undefined) ?? id) : ids;
 
-export const rcEditor = ({ card, helpers, schema, autos = {} }) => {
+// cars: the cars of a configuration, each with its picker after the form (see car-picker.js).
+export const rcEditor = ({ card, helpers, schema, autos = {}, cars }) => {
   const i18n = card.i18n;
   const defaults = { show_title: true, ...Object.fromEntries(Object.entries(card.defaults).filter(([, v]) => !Array.isArray(v))) };
   return class extends HTMLElement {
@@ -235,6 +237,7 @@ export const rcEditor = ({ card, helpers, schema, autos = {} }) => {
         this._form.computeLabel = (s) => rcT(i18n, this._lang, `ed_${s.name}`);
         this._form.computeHelper = (s) => (helpers.includes(s.name) ? rcT(i18n, this._lang, `ed_${s.name}_helper`) : undefined);
       }
+      if (cars) srPickers(this, cars(this._config, h), (key, vars) => rcT(i18n, lang, key, vars), lang);
     }
   };
 };

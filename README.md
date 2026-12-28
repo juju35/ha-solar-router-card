@@ -6,6 +6,7 @@
 [![Validate](https://github.com/juju35/ha-solar-router-card/actions/workflows/validate.yml/badge.svg)](https://github.com/juju35/ha-solar-router-card/actions/workflows/validate.yml)
 [![Lint](https://github.com/juju35/ha-solar-router-card/actions/workflows/lint.yml/badge.svg)](https://github.com/juju35/ha-solar-router-card/actions/workflows/lint.yml)
 [![Release](https://img.shields.io/github/v/release/juju35/ha-solar-router-card)](https://github.com/juju35/ha-solar-router-card/releases/latest)
+[![jsDelivr](https://data.jsdelivr.com/v1/package/gh/juju35/vehicle-images/badge)](https://www.jsdelivr.com/package/gh/juju35/vehicle-images)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/juju35/ha-solar-router-card/blob/main/LICENSE)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/julienstep9)
 <!-- ha-marketplace:exclude-end -->
@@ -128,9 +129,26 @@ surplus: sensor.solar_surplus
 | `navigation_path` | string | | Both: a tap on the header opens this dashboard path |
 | `illustration` | boolean | `true` | Both: the illustrated header (`false`: the classic header) |
 | `illustration_theme` | string | `auto` | Both: `auto` (follows the Home Assistant theme: night with a dark theme, day with a light theme), `day` or `night` |
+| `car` | string | | Both: the car on its charger in the header, a [car of the catalogue](#a-car-of-the-catalogue) |
+| `paint` | string | the drawing's own | Both: the paint of that car, a hex colour (`"#335688"`) |
 | `animations` | boolean | `true` | Both: the surplus running to the devices |
 | `zoom` | boolean | `true` | Mini card: the zoom button |
 | `language` | string | Home Assistant's | Advanced: one of the [languages](#translations) |
+
+### A car of the catalogue
+
+When the surplus charges an electric car, the header shows it on its charger. It can be yours: one of the 456 cars of [juju35/vehicle-images](https://github.com/juju35/vehicle-images), in a factory paint or any other colour.
+
+[Browse the catalogue](https://juju35.github.io/vehicle-images/) for its id and its paints, or [ask for a missing model](https://github.com/juju35/vehicle-images/issues/new?template=model_request.yml). The visual editor has it under the options, with a search, the brands and the paints.
+
+```yaml
+type: custom:solar-router-card
+surplus: sensor.solar_surplus
+car: renault-megane-e-tech-electric
+paint: "#335688"            # optional: the drawing's own paint by default
+```
+
+The drawings are served by [jsDelivr](https://www.jsdelivr.com): the card loads the one it shows, the browser then keeps it. Without internet access the card draws its own car instead. A card without a chosen car never contacts jsDelivr.
 
 ## Screenshots
 
@@ -145,6 +163,12 @@ surplus: sensor.solar_surplus
 | <img src="https://raw.githubusercontent.com/juju35/ha-solar-router-card/main/screenshots/sr-night-dark.png" alt="Night, dark" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-solar-router-card/main/screenshots/sr-narrow-dark.png" alt="Narrow, dark" width="300"> |
 
 **Routing** is animated: the surplus runs as a dashed line from the panels to the devices while they route (still with `animations: false`, or when the system asks for reduced motion).
+
+**A car of the catalogue** (`car`):
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-solar-router-card/main/screenshots/sr-catalogue.png" alt="A car of the catalogue on its charger" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-solar-router-card/main/screenshots/sr-catalogue-dark.png" alt="A car of the catalogue on its charger, dark" width="400"> |
 
 ### Solar router mini
 

@@ -89,12 +89,29 @@ export const pair = (file, extra = {}) => [
 export const launch = () =>
   chromium.launch({ args: ["--disable-partial-raster"], ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) });
 
+// The cars of the catalogue (juju35/vehicle-images), from a fixed release: a later one must not change the captures.
+const CATALOGUE = "https://cdn.jsdelivr.net/gh/juju35/vehicle-images@1/";
+const drawings = new Map();
+const serveCatalogue = (page, label) =>
+  page.route(`${CATALOGUE}**`, async (route) => {
+    const path = route.request().url().slice(CATALOGUE.length);
+    if (!drawings.has(path)) drawings.set(path, fetch(CATALOGUE.replace("@1/", "@1.0.1/") + path).then(async (r) => (r.ok ? Buffer.from(await r.arrayBuffer()) : Promise.reject(new Error(`${path}: HTTP ${r.status}`)))));
+    try {
+      await route.fulfill({ body: await drawings.get(path), contentType: "image/svg+xml", headers: { "Access-Control-Allow-Origin": "*" } });
+    } catch (err) {
+      // Never a capture of the card's own car in its place.
+      console.error(`catalogue (${label}): ${err.message}`);
+      process.exit(1);
+    }
+  });
+
 // A page ready to host a card: theme variables, the <ha-*> stand-ins and the card bundle loaded.
 // A new page per shot: the card's script declares top-level names, which cannot be evaluated twice in one page.
 // `ws`: a recorder mock, as script source defining window.__ws (the card's hass.callWS).
 export const openPage = async (browser, { theme, width, icons = {}, label = "", ws = "" }) => {
   const page = await browser.newPage({ deviceScaleFactor: 2, viewport: { width: 1000, height: 2000 } });
   page.on("pageerror", (err) => console.error(`pageerror${label ? ` (${label})` : ""}: ${err.message}`));
+  await serveCatalogue(page, label);
   await page.setContent(pageHtml(theme, width));
   await page.addScriptTag({ content: haElements(icons) + ws });
   await page.addScriptTag({ content: cardJs() });

@@ -4,9 +4,10 @@ const st = (entity_id, state, attributes = {}) => ({ entity_id, state, attribute
 const W = (id, v, name) => st(id, String(v), { device_class: "power", unit_of_measurement: "W", friendly_name: name });
 const KWH = (id, v, name) => st(id, String(v), { device_class: "energy", unit_of_measurement: "kWh", friendly_name: name });
 
-// `scene`: routing (two devices on the surplus), surplus (surplus, nothing routing yet), waiting (no surplus), night.
+// `scene`: routing (two devices on the surplus), charging (the EV alone on the surplus), surplus (surplus, nothing routing yet), waiting (no surplus), night.
 const SCENES = {
   routing: { surplus: 1800, heater: 1180, ev: 620, temp: 58, sun: "above_horizon" },
+  charging: { surplus: 1800, heater: 0, ev: 1750, temp: 65, sun: "above_horizon" },
   surplus: { surplus: 1450, heater: 0, ev: 0, temp: 65, sun: "above_horizon" },
   waiting: { surplus: 30, heater: 0, ev: 0, temp: 52, sun: "above_horizon" },
   night: { surplus: 0, heater: 0, ev: 0, temp: 63, sun: "below_horizon" },

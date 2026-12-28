@@ -3,6 +3,7 @@ import { RC_HOLD_MS, RC_MOVE_PX, RC_REPEAT_MS } from "./core.js";
 import { rcBindNav, rcCall, rcLang, rcMoreInfo, rcT } from "./helpers.js";
 import { RC_BASE_STYLES } from "./common-styles.js";
 import { rcMorph, rcOn } from "./in-place-redraw.js";
+import { srWatchCars } from "./catalogue.js";
 
 export class RcCard extends HTMLElement {
   static getStubConfig(hass) {
@@ -35,6 +36,12 @@ export class RcCard extends HTMLElement {
   // covers the rest: header button, detail button, rows, popup). The pending update is rendered once released.
   _attach() {
     const root = this.attachShadow({ mode: "open" });
+    // A drawing of the catalogue that was awaited is there (the same function every time: drawn again once).
+    this._redraw = () => {
+      this._sig = null;
+      this._render();
+    };
+    srWatchCars(root, this._redraw);
     this._onPressEnd = () => {
       window.removeEventListener("pointerup", this._onPressEnd, true);
       window.removeEventListener("pointercancel", this._onPressEnd, true);
