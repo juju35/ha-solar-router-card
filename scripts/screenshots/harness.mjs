@@ -105,6 +105,33 @@ const serveCatalogue = (page, label) =>
     }
   });
 
+// Waits for the cars of the catalogue a configuration asks for (`car`, `model`): in the scene, then loaded. They come from
+// the network, no fixed delay is enough. A car that never comes stops the script: never a capture without it.
+const carsDrawn = async (expected) => {
+  const cars = () => {
+    const found = [];
+    const walk = (root) => {
+      for (const el of root.querySelectorAll("*")) {
+        if (el.localName === "image" && /vehicle-images@|^blob:/.test(el.getAttribute("href"))) found.push(el);
+        if (el.shadowRoot) walk(el.shadowRoot);
+      }
+    };
+    walk(document);
+    return found;
+  };
+  // Counted in frames, about 20 s: the scripts can freeze the page's clock.
+  for (let frame = 0; cars().length < expected; frame += 1) {
+    if (frame > 1200) throw new Error(`${cars().length} of ${expected} cars of the catalogue drawn`);
+    await new Promise((r) => requestAnimationFrame(r));
+  }
+  await Promise.all(cars().map((el) => el.decode()));
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+};
+const waitForCars = async (page, config) => {
+  const expected = (JSON.stringify(config).match(/"(car|model)":"[a-z0-9]+(-[a-z0-9]+)+"/g) || []).length;
+  if (expected) await page.evaluate(carsDrawn, expected);
+};
+
 // A page ready to host a card: theme variables, the <ha-*> stand-ins and the card bundle loaded.
 // A new page per shot: the card's script declares top-level names, which cannot be evaluated twice in one page.
 // `ws`: a recorder mock, as script source defining window.__ws (the card's hass.callWS).
@@ -199,6 +226,7 @@ export const shoot = async ({ prefix, tag, shots, setup, icons = [], ws = "" }) 
     const page = await openPage(browser, { theme: s.theme, width, icons: iconMap, label: `${prefix}-${s.file}`, ws });
     await mountCard(page, { tag, hass, config, dark: s.theme === "dark", open });
     await page.waitForTimeout(400);
+    await waitForCars(page, config);
     const out = `screenshots/${prefix}-${s.file}.png`;
     const png = await page.screenshot({ clip: await cardClip(page, width), animations: "disabled" });
     console.log(`${out}${(await writeIfChanged(page, `${root}${out}`, png)) ? "" : " (unchanged)"}`);
