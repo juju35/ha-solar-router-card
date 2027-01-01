@@ -134,7 +134,7 @@ surplus: sensor.solar_surplus
 | `illustration_theme` | string | `auto` | Both: `auto` (follows the Home Assistant theme: night with a dark theme, day with a light theme), `day` or `night` |
 | `model` | string | | Both: the car on its charger in the header, a [car of the catalogue](#a-car-of-the-catalogue) |
 | `paint` | string | the drawing's own | Both: the paint of that car, a hex colour (`"#335688"`) |
-| `animations` | boolean | `true` | Both: the surplus running to the devices |
+| `animations` | boolean | `true` | Both: the surplus running to the devices. `false` stops everything that moves in this card, its transitions too |
 | `zoom` | boolean | `true` | Mini card: the zoom button |
 | `language` | string | Home Assistant's | Advanced: one of the [languages](#translations) |
 
